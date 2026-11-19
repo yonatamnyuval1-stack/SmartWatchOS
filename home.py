@@ -11,6 +11,7 @@ import print3d
 import hc
 import settings
 import dash
+import timer
 import ctypes
 ctypes.windll.ole32.CoInitializeEx(None, 2)
 from tkwebview2.tkwebview2 import WebView2
@@ -30,7 +31,7 @@ pages = [
         ("HC serv.", "serv."),
         ("3D print", "print"),
         ("settings", "settings"),
-        ("soon", "soon"),
+        ("timer", "timer"),
         ("soon", "soon"),
         ("soon", "soon"),
     ],
@@ -83,6 +84,10 @@ def draw_icon(kind,x,y):
         screen.create_oval(cx-3, cy-3, cx+3, cy+3, outline=ink, width=2)
         for dx, dy in ((0,-15),(0,15),(-15,0),(15,0),(-11,-11),(11,-11),(-11,11),(11,11)):
             screen.create_line(cx + dx*9//15, cy + dy*9//15, cx+dx, cy+dy, fill=ink, width=4)
+    elif kind == "timer":
+        screen.create_oval(cx-14,cy-14,cx+14,cy+14,outline=ink,width=2)
+        screen.create_line(cx,cy,cx,cy-8,fill=ink,width=2)
+        screen.create_line(cx,cy,cx+6,cy+3,fill=ink,width=2)
     elif kind == "soon":
         screen.create_text(cx, cy, text="...", font=("Segoe UI", 16), fill=ink)
 
@@ -205,6 +210,9 @@ def redraw():
     if where == "dash":
         boxes = dash.show_screen(screen)
         return
+    if where == "timer":
+        boxes = timer.show_screen(screen)
+        return
     if where == "soon":
         screen.create_text(120,130,text="coming soon...",fill="#f2f2f2",font=("Segoe UI",16))
         screen.create_line(8, HEIGHT-PAGER_H,WIDTH-8,HEIGHT-PAGER_H,fill="#c8c2b4")
@@ -325,6 +333,18 @@ def on_click(event):
                 redraw()
                 return
         return
+    if where == "timer" and event.y >= HEIGHT-PAGER_H:
+        where = "home"
+        picked=""
+        redraw()
+        return
+    if where == "timer":
+        for x1,y1,x2,y2,name in boxes:
+            if x1 <= event.x <= x2 and y1 <= event.y <= y2:
+                timer.press(name)
+                redraw()
+                return
+        return
     if where == "soon" and event.y >= HEIGHT-PAGER_H:
         where = "home"
         picked = ""
@@ -391,6 +411,11 @@ def on_click(event):
                     redraw()
                 root.after(0,paint)
             hc.load_later(done)
+            return
+        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "timer":
+            where = "timer"
+            picked=""
+            redraw()
             return
         if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "soon":
             where = "soon"
