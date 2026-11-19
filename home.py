@@ -12,6 +12,7 @@ import hc
 import settings
 import dash
 import timer
+import calc
 import ctypes
 ctypes.windll.ole32.CoInitializeEx(None, 2)
 from tkwebview2.tkwebview2 import WebView2
@@ -32,7 +33,7 @@ pages = [
         ("3D print", "print"),
         ("settings", "settings"),
         ("timer", "timer"),
-        ("soon", "soon"),
+        ("calc", "calc"),
         ("soon", "soon"),
     ],
     [None,None,None,None,None,None,None,None,None],
@@ -88,6 +89,9 @@ def draw_icon(kind,x,y):
         screen.create_oval(cx-14,cy-14,cx+14,cy+14,outline=ink,width=2)
         screen.create_line(cx,cy,cx,cy-8,fill=ink,width=2)
         screen.create_line(cx,cy,cx+6,cy+3,fill=ink,width=2)
+    elif kind == "calc":
+        screen.create_line(cx-10,cy,cx+10,cy,fill=ink,width=2)
+        screen.create_line(cx,cy-10,cx,cy+10,fill=ink,width=2)
     elif kind == "soon":
         screen.create_text(cx, cy, text="...", font=("Segoe UI", 16), fill=ink)
 
@@ -212,6 +216,9 @@ def redraw():
         return
     if where == "timer":
         boxes = timer.show_screen(screen)
+        return
+    if where == "calc":
+        boxes = calc.show_screen(screen)
         return
     if where == "soon":
         screen.create_text(120,130,text="coming soon...",fill="#f2f2f2",font=("Segoe UI",16))
@@ -345,6 +352,18 @@ def on_click(event):
                 redraw()
                 return
         return
+    if where == "calc" and event.y >= HEIGHT-PAGER_H:
+        where = "home"
+        picked = ""
+        redraw()
+        return
+    if where == "calc":
+        for x1,y1,x2,y2,name in boxes:
+            if x1<= event.x <= x2 and y1 <= event.y <=y2:
+                calc.press(name)
+                redraw()
+                return
+        return
     if where == "soon" and event.y >= HEIGHT-PAGER_H:
         where = "home"
         picked = ""
@@ -414,6 +433,11 @@ def on_click(event):
             return
         if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "timer":
             where = "timer"
+            picked=""
+            redraw()
+            return
+        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "calc":
+            where = "calc"
             picked=""
             redraw()
             return
