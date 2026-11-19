@@ -10,6 +10,7 @@ import services
 import print3d
 import hc
 import settings
+import dash
 import ctypes
 ctypes.windll.ole32.CoInitializeEx(None, 2)
 from tkwebview2.tkwebview2 import WebView2
@@ -201,6 +202,9 @@ def redraw():
             line.place_forget()
         boxes = settings.show_screen(screen)
         return 
+    if where == "dash":
+        boxes = dash.show_screen(screen)
+        return
     if where == "soon":
         screen.create_text(120,130,text="coming soon...",fill="#f2f2f2",font=("Segoe UI",16))
         screen.create_line(8, HEIGHT-PAGER_H,WIDTH-8,HEIGHT-PAGER_H,fill="#c8c2b4")
@@ -298,6 +302,29 @@ def on_click(event):
             where = "home"
         redraw()
         return
+    if where == "dash" and event.y >= HEIGHT-PAGER_H:
+        print3d.on_screen = False
+        where = "home"
+        picked = ""
+        redraw()
+        return
+    if where == "dash":
+        for x1,y1,x2,y2,name in boxes:
+            if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "today":
+                print3d.on_screen = False
+                where = "hc"
+                picked = ""
+                redraw()
+                return
+            if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "printer":
+                print3d.picked = ""
+                print3d.on_screen = True
+                print3d.watch()
+                where = "print"
+                picked = ""
+                redraw()
+                return
+        return
     if where == "soon" and event.y >= HEIGHT-PAGER_H:
         where = "home"
         picked = ""
@@ -350,7 +377,22 @@ def on_click(event):
             picked = ""
             redraw()
             return
-        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and (name == "dash" or name == "soon"):
+        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name =="dash":
+            where = "dash"
+            picked = ""
+            print3d.on_screen = True
+            print3d.watch()
+            hc.today="..."
+            redraw()
+            def done():
+                def paint():
+                    if where != "dash" and where != "hc":
+                        return
+                    redraw()
+                root.after(0,paint)
+            hc.load_later(done)
+            return
+        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "soon":
             where = "soon"
             picked=""
             redraw()

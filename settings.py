@@ -200,6 +200,15 @@ def sample(order):
         return str(now.year) + " " + mon
     return str(now.day) + " " + mon
 
+def day_line():
+    now = datetime.datetime.now()
+    names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    order = "dmy"
+    for row in places:
+        if row[0] == country:
+            order = row[2]
+    return names[now.weekday()] + "  " + sample(order)
+
 def cut(text,n):
     if text == "":
         return "none"
