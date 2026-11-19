@@ -461,6 +461,7 @@ def on_click(event):
             redraw()
             return
 def tick():
+    settings.maybe_weather()
     redraw()
     root.after(1000, tick)
 screen.bind("<Button-1>", on_click)

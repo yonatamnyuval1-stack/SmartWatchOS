@@ -7,6 +7,8 @@ import whisper
 import json
 import threading
 import urllib.request
+import urllib.parse
+import time
 WIDTH = 240
 HEIGHT = 280
 PAGER_H = 20
@@ -16,6 +18,12 @@ page = 0
 country = ""
 clock = "24"
 outside = ""
+city = ""
+lat = ""
+lon = ""
+spots = []
+note = ""
+asked = 0
 places = [
     ("United States", "sunday", "mdy", 38.91, -77.04, "f"),
     ("Canada", "sunday", "mdy",45.42, -75.70, "c"),
@@ -41,6 +49,74 @@ def write(name,text):
     with open(name, "w", encoding="utf-8") as f:
         return f.write(text)
 
+def load_city():
+    global city,lat,lon
+    text = read_file("city.txt")
+    lines = text.split("\n")
+    if len(lines) < 3 or lines[0] == "":
+        city = ""
+        lat = ""
+        lon = ""
+        return
+    city = lines[0]
+    lat = lines[1]
+    lon = lines[2]
+
+def write_city():
+    with open("city.txt", "w",encoding="utf-8") as f:
+        f.write(city + "\n" + lat + "\n" + lon)
+
+def keep(row):
+    global city,lat,lon,part,note
+    city = row["name"]
+    lat = str(row["lat"])
+    lon = str(row["lon"])
+    write_city()
+    part = "menu"
+    note = ""
+    weather_later()
+
+def look_up(text):
+    global part,spots,note,city,lat,lon
+    text = text.strip()
+    if text == "":
+        city = ""
+        lat = ""
+        lon = ""
+        write_city()
+        part = "menu"
+        note = ""
+        weather_later()
+        return 
+    url = "https://geocoding-api.open-meteo.com/v1/search?name=" + urllib.parse.quote(text) + "&count=5"
+    try:
+        with urllib.request.urlopen(url,timeout=20) as r:
+            data = json.loads(r.read().decode())
+        resaults = data.get("results")
+        if resaults == None or len(resaults) == 0:
+            note = "not found"
+            part = "type"
+            return
+        spots = []
+        for row in resaults:
+            country_name = ""
+            if "country" in row:
+                country_name = row["country"]
+            spots.append({
+                "name": row["name"],
+                "country": country_name,
+                "lat": row["latitude"],
+                "lon": row["longitude"],
+            })
+        if len(spots) == 1:
+            keep(spots[0])
+            return
+        note = ""
+        part = "spots"
+    except Exception:
+        note = "no internet"
+        part = "type"
+
 def load():
     global country,clock
     country = read_file("country.txt")
@@ -49,33 +125,47 @@ def load():
         clock = "12"
     else:
         clock = "24"
+    load_city()
     weather_later()
 
 def read_weather():
     global outside
-    found = None
+    here_lat = lat
+    here_lon = lon
+    if here_lat == "" or here_lon == "":
+        found = None
+        for row in places:
+            if row[0] == country:
+                found=row
+        if found == None:
+            outside=""
+            return
+        here_lat = str(found[3])
+        here_lon = str(found[4])
+    kind = "celsius"
     for row in places:
-        if row[0] == country:
-            found=row
-    if found == None:
-        outside=""
-        return
-    unit = "celsius"
-    if found[5] == "f":
-        unit = "fahrenheit"
-    url = "https://api.open-meteo.com/v1/forecast?latitude=" + str(found[3]) + "&longitude=" + str(found[4]) + "&current=temperature_2m&temperature_unit=" + unit
+        if row[0] == country and row[5] == "f":
+            kind = "fahrenheit"
+    url = "https://api.open-meteo.com/v1/forecast?latitude=" + here_lat + "&longitude=" + here_lon + "&current=temperature_2m&temperature_unit=" + kind
     try:
         with urllib.request.urlopen(url, timeout=20) as r:
             data = json.loads(r.read().decode())
         number = data["current"]["temperature_2m"]
         outside = str(int(round(number))) + "°"
     except Exception:
-        return
-
+        return 
+    
 def weather_later():
+    global asked
+    asked = time.time()
     def work():
         read_weather()
     threading.Thread(target=work,daemon=True).start()
+
+def maybe_weather():
+    if asked != 0 and time.time() - asked < 15*60:
+        return
+    weather_later()
 
 def week_start():
     for row in places:
@@ -160,8 +250,24 @@ def pick(name):
         part = "menu"
         weather_later()
         return
+    if part == "menu" and name == "City":
+        typing = "City"
+        part = "type"
+        note = ""
+        return 
+    if part == "spots":
+        for row in spots:
+            if row["name"] + ", " + row["country"] == name:
+                keep(row)
+                return
+        return
 def save_typed(text):
     global part
+    if typing == "City":
+        def work():
+            look_up(text)
+        threading.Thread(target=work,daemon=True).start()
+        return 
     if text != "":
         if typing == "Printer":
             write("printer.txt",text)
@@ -196,6 +302,9 @@ def back():
             part = "menu"
             page = 0
             return "stay"
+    if part == "spots":
+        part=  "menu"
+        return "stay"
     if part == "keys":
         part = "menu"
         return "stay"
@@ -206,11 +315,12 @@ def show_screen(screen):
     if part == "menu":
         rows = [
             ("Place", cut(country,16)),
+            ("City", cut(city, 14)),
             ("Clock", clock+"h"),
             ("Printer",cut(read_file("printer.txt"),16)),
             ("Keys","")
         ]
-        y = 36
+        y = 18
         for label, value in rows:
             screen.create_text(16,y+18,text=label,anchor="w",fill="#f2f2f2",font=("Segoe UI",14))
             if value != "":
@@ -220,7 +330,7 @@ def show_screen(screen):
                 screen.create_text(224,y+18,text=value,anchor="e",fill=color,font=("Segoe UI",12))
             screen.create_line(16,y+38,224,y+38,fill="#a2a2a2")
             boxes.append((0,y,WIDTH,y+46,label))
-            y = y+50
+            y = y+44
     elif part == "keys":
         rows = [
             ("Hackatime", tail(read_file("hackatime_key.txt"))),
@@ -252,6 +362,15 @@ def show_screen(screen):
             screen.create_text(224, y + 18, text=sample(row[2]), anchor="e", fill=color, font=("Segoe UI", 11))
             boxes.append((0,y,WIDTH,y+40,row[0]))
             i = i+1
+    elif part == "spots":
+        i=0
+        for row in spots:
+            y = 16 +i*44
+            screen.create_text(16, y+16, text=cut(row["name"], 12), anchor="w", fill="#f2f2f2", font=("Segoe UI", 13))
+            screen.create_text(224, y+16, text=cut(row["country"], 14), anchor="e", fill="#7ec8e3", font=("Segoe UI", 12))
+            screen.create_line(16,y+34,224,y+34,fill="#2a2a2a")
+            boxes.append((0,y,WIDTH,y+44,row["name"] + ", " + row["country"]))
+            i = i+1
     elif part == "type":
         screen.create_text(120,42,text=typing,fill="#f2f2f2",font=("Segoe UI",16))
         if typing == "Printer":
@@ -264,9 +383,19 @@ def show_screen(screen):
             saved = read_file("deepl_key.txt")
         elif typing == "ElevenLabs":
             saved = read_file("eleven_key.txt")
+        elif typing == "City":
+            saved = city
         else:
             saved = voice_now()
-        screen.create_text(120,124,text="saved "+tail(saved),fill = "#c8c2b4",font=("Segoe UI",12))
+        if typing == "City" and note != "":
+            screen.create_text(120,124,text=note,fill="#c8c2b4",font=("Segoe UI",12))
+        elif typing == "City":
+            shown = saved
+            if shown == "":
+                shown = "none"
+            screen.create_text(120,124,text="saved  " + shown,fill="#c8c2b4",font=("Segoe UI",12))
+        else:
+            screen.create_text(120,124,text="saved  "+tail(saved),fill="#c8c2b4",font=("Segoe UI",12))
     screen.create_line(8, HEIGHT-PAGER_H,WIDTH-8,HEIGHT-PAGER_H,fill="#c8c2b4")
     mid = WIDTH // 2
     ay = HEIGHT-PAGER_H // 2

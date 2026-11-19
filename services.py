@@ -50,7 +50,6 @@ def show_screen(screen):
     found = []
     top = 22
     start = page *9
-
     for i in range(9):
         row = i // 3
         col = i % 3
