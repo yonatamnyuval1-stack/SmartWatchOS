@@ -14,9 +14,13 @@ import dash
 import timer
 import calc
 import map
+import subprocess
 import ctypes
-ctypes.windll.ole32.CoInitializeEx(None, 2)
-from tkwebview2.tkwebview2 import WebView2
+try:
+    ctypes.windll.ole32.CoInitializeEx(None,2)
+    from tkwebview2.tkwebview2 import WebView2
+except Exception:
+    WebView2 = None
 WIDTH = 240
 HEIGHT = 280
 HEADER_H = 50
@@ -48,7 +52,35 @@ root.title("Home")
 root.resizable(False, False)
 screen = tk.Canvas(root, width=WIDTH, height=HEIGHT, bg="#111111", highlightthickness=0)
 screen.pack()
-browser = WebView2(root, WIDTH, HEIGHT-PAGER_H)
+browser = None
+site_proc = None
+if WebView2 != None:
+    browser = WebView2(root,WIDTH,HEIGHT-PAGER_H)
+
+def show_browser(url):
+    global site_proc
+    if browser != None:
+        browser.load_url(url)
+        return
+    hide_browser()
+    root.update_idletasks()
+    x = root.winfo_rootx()
+    y = root.winfo_rooty()
+    site_proc = subprocess.Popen([
+        "chromium",
+        "--app=" + url,
+        "--window-size=" + str(WIDTH)+ "," + str(HEIGHT-PAGER_H),
+        "--window-position=" + str(x) + ","+str(y),
+    ])
+
+def hide_browser():
+    global site_proc
+    if browser != None:
+        browser.place_forget()
+        return
+    if site_proc != None:
+        site_proc.terminate()
+        site_proc = None
 picked_model = ""
 answer = ""
 waiting = False
@@ -173,7 +205,8 @@ def redraw():
     boxes = []
     screen.delete("all")
     if where == "site":
-        browser.place(x=0,y=0,width=WIDTH,height=HEIGHT-PAGER_H)
+        if browser != None:
+            browser.place(x=0,y=0,width=WIDTH,height=HEIGHT-PAGER_H)
         mid = WIDTH // 2
         ay = HEIGHT-PAGER_H // 2
         screen.create_line(8, HEIGHT - PAGER_H, WIDTH-8, HEIGHT-PAGER_H, fill="#c8c2b4")
@@ -182,7 +215,7 @@ def redraw():
             fill="#f2f2f2", width=2,joinstyle="miter",capstyle="butt"
         )
         return 
-    browser.place_forget()
+    hide_browser()
     if where == "hear":
         line.place_forget()
         draw_hear()
@@ -489,7 +522,7 @@ def on_click(event):
             if url != "":
                 site_url = url
                 where = "site"
-                browser.load_url(site_url)
+                show_browser(site_url)
                 redraw()
             return
         if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "deepl":

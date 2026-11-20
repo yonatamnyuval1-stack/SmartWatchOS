@@ -5,18 +5,32 @@ import tempfile
 import time
 import ctypes
 import threading
+import subprocess
 import urllib.request
 import urllib.error
 with open("key.txt", encoding="utf-8") as f:
     KEY = f.read().strip()
 URL = "https://ai.hackclub.com/proxy/v1/replicate/models/vaibhavs10/incredibly-fast-whisper:c6433aab18b7318bbae316495f1a097fc067deef7d59dc2f33e45077ae5956c7/predictions"
-winmm = ctypes.windll.winmm
-winmm.mciSendStringW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_void_p]
+try:
+    winmm = ctypes.windll.winmm
+    winmm.mciSendStringW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_void_p]
+except Exception:
+    winmm = None
 
+def record_linux():
+    try:
+        if os.path.exists(HEAR):
+            os.remove(HEAR)
+        subprocess.run(["arecord","-d","4","-f","S16_LE","-r","22050","-c","1",HEAR],timeout=8)
+        return os.path.exists(HEAR)
+    except Exception:
+        return False
 HEAR = os.path.join(tempfile.gettempdir(), "hear.wav")
 def mic(command):
     return winmm.mciSendStringW(command,None,0,None)
 def record():
+    if winmm == None:
+        return record_linux()
     mic("close rec")
     if mic("open new type waveaudio alias rec") != 0:
         return False

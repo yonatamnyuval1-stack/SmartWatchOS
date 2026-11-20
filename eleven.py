@@ -1,6 +1,20 @@
 import json
 import wave
-import winsound
+import subprocess
+try:
+    import winsound
+except Exception:
+    winsound = None
+player = None
+def play(path):
+    global player
+    if winsound != None:
+        winsound.PlaySound(None,winsound.SND_PURGE)
+        winsound.PlaySound(path,winsound.SND_FILENAME | winsound.SND_ASYNC)
+        return 
+    if player != None:
+        player.terminate()
+    player = subprocess.Popen(["aplay",path])
 import threading
 import urllib.request
 import urllib.error
@@ -28,13 +42,12 @@ def speak(text):
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             audio = r.read()
-        winsound.PlaySound(None,winsound.SND_PURGE)
         with wave.open("say.wav","wb") as f:
             f.setnchannels(1)
             f.setsampwidth(2)
             f.setframerate(22050)
             f.writeframes(audio)
-        winsound.PlaySound("say.wav", winsound.SND_FILENAME | winsound.SND_ASYNC)
+        play("say.wav")
         return "playing"
     except urllib.error.HTTPError as e:
         if e.code == 401:
