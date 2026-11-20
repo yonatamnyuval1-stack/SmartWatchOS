@@ -13,6 +13,7 @@ import settings
 import dash
 import timer
 import calc
+import map
 import ctypes
 ctypes.windll.ole32.CoInitializeEx(None, 2)
 from tkwebview2.tkwebview2 import WebView2
@@ -34,7 +35,7 @@ pages = [
         ("settings", "settings"),
         ("timer", "timer"),
         ("calc", "calc"),
-        ("soon", "soon"),
+        ("map", "map"),
     ],
     [None,None,None,None,None,None,None,None,None],
 ]
@@ -92,6 +93,9 @@ def draw_icon(kind,x,y):
     elif kind == "calc":
         screen.create_line(cx-10,cy,cx+10,cy,fill=ink,width=2)
         screen.create_line(cx,cy-10,cx,cy+10,fill=ink,width=2)
+    elif kind == "map":
+        screen.create_oval(cx-6,cy-12,cx+6,cy,outline=ink,width=2)
+        screen.create_line(cx,cy,cx,cy+12,fill=ink,width=2)
     elif kind == "soon":
         screen.create_text(cx, cy, text="...", font=("Segoe UI", 16), fill=ink)
 
@@ -219,6 +223,9 @@ def redraw():
         return
     if where == "calc":
         boxes = calc.show_screen(screen)
+        return
+    if where == "map":
+        boxes = map.show_screen(screen)
         return
     if where == "soon":
         screen.create_text(120,130,text="coming soon...",fill="#f2f2f2",font=("Segoe UI",16))
@@ -364,6 +371,13 @@ def on_click(event):
                 redraw()
                 return
         return
+    if where == "map" and event.y >= HEIGHT-PAGER_H:
+        where = "home"
+        picked = ""
+        redraw()
+        return
+    if where == "map":
+        return
     if where == "soon" and event.y >= HEIGHT-PAGER_H:
         where = "home"
         picked = ""
@@ -440,6 +454,20 @@ def on_click(event):
             where = "calc"
             picked=""
             redraw()
+            return
+        if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "map":
+            where = "map"
+            picked = ""
+            map.name = "..."
+            map.got_file = False
+            redraw()
+            def done():
+                def paint():
+                    if where != "map":
+                        return 
+                    redraw()
+                root.after(0,paint)
+            map.load_later(done)
             return
         if x1 <= event.x <= x2 and y1 <= event.y <= y2 and name == "soon":
             where = "soon"
