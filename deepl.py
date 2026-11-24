@@ -2,8 +2,11 @@ import json
 import threading
 import urllib.request
 import urllib.error
-with open("deepl_key.txt", encoding="utf-8") as f:
-    KEY = f.read().strip()
+try:
+    with open("deepl_key.txt", encoding="utf-8") as f:
+        KEY = f.read().strip()
+except Exception:
+    KEY = ""
 URL = "https://api-free.deepl.com/v2/translate"
 LANG_URL = "https://api-free.deepl.com/v2/languages?type=target"
 saved_langs = []

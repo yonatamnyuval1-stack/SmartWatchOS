@@ -2,8 +2,11 @@ import json
 import threading
 import urllib.request
 import urllib.error
-with open("key.txt", encoding="utf-8") as f:
-    KEY = f.read().strip()
+try:
+    with open("key.txt", encoding="utf-8") as f:
+        KEY = f.read().strip()
+except Exception:
+    KEY = ""
 URL = "https://ai.hackclub.com/proxy/v1/chat/completions"
 models = {
     "openai": "openai/gpt-4o-mini",

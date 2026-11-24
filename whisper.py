@@ -8,8 +8,11 @@ import threading
 import subprocess
 import urllib.request
 import urllib.error
-with open("key.txt", encoding="utf-8") as f:
-    KEY = f.read().strip()
+try:
+    with open("key.txt", encoding="utf-8") as f:
+        KEY = f.read().strip()
+except Exception:
+    KEY = ""
 URL = "https://ai.hackclub.com/proxy/v1/replicate/models/vaibhavs10/incredibly-fast-whisper:c6433aab18b7318bbae316495f1a097fc067deef7d59dc2f33e45077ae5956c7/predictions"
 try:
     winmm = ctypes.windll.winmm

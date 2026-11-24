@@ -66,12 +66,20 @@ def show_browser(url):
     root.update_idletasks()
     x = root.winfo_rootx()
     y = root.winfo_rooty()
-    site_proc = subprocess.Popen([
-        "chromium",
-        "--app=" + url,
-        "--window-size=" + str(WIDTH)+ "," + str(HEIGHT-PAGER_H),
-        "--window-position=" + str(x) + ","+str(y),
-    ])
+    name = "chromium"
+    try:
+        subprocess.run(["which",name], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        name = "chromium-browser"
+    try:
+        site_proc = subprocess.Popen([
+            name,
+            "--app=" + url,
+            "--window-size=" + str(WIDTH)+ "," + str(HEIGHT-PAGER_H),
+            "--window-position=" + str(x) + ","+str(y),
+        ])
+    except Exception:
+        site_proc = None
 
 def hide_browser():
     global site_proc

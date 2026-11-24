@@ -18,8 +18,11 @@ def play(path):
 import threading
 import urllib.request
 import urllib.error
-with open("eleven_key.txt",encoding="utf-8") as f:
-    KEY= f.read().strip()
+try:
+    with open("eleven_key.txt",encoding="utf-8") as f:
+        KEY= f.read().strip()
+except Exception:
+    KEY = ""
 VOICE = "21m00Tcm4TlvDq8ikWAM"
 try:
     with open("voice.txt",encoding="utf-8") as f:

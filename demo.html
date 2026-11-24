@@ -37,18 +37,30 @@ img {
     border: 8px solid #1c1c1c;
     margin-top: 8px;
 }
+.download{
+    display: inline-block;
+    margin: 8px 0 4px;
+    padding: 12px 18px;
+    background: #7ec8e3;
+    color: #111111;
+    text-decoration: none;
+    font-size: 18px;
+}
 </style>
 </head>
 <body>
+
 <div class="page">
+<p><a class="download" href="SmartWatchOS-linux.zip">Download the Linux watch</a></p>
+<p>Unzip it, open the folder, and run the file named home. Leave the logos folder next to it.</p>
 <h1>SmartWatchOS</h1>
-<p>This is a smartwatch I made on the computer. It is mostly for Hack Club, and you use the little screen instead of opening stuff on the computer.</p>
-<p>Some of it works already. Some of it is still coming soon. This page is just the demo of part 1(there's 2 parts)</p>
+<p>This is a homemade smartwatch with a tiny Raspberry Pi. It is mostly for Hack Club.</p>
+<p>On Linux, install python3-tk once, open this folder, and run python3 home.py. On Windows, run python home.py.</p>
 
 <h2>Home</h2>
 <img src="screenshots/home.png" alt="home">
 <p>This is the first screen. The time is on the top, and under it are the apps.</p>
-<p>AI, Hackatime, Hack Club services, the 3D printer and settings open. Dash and the three dots are not ready yet.</p>
+<p>The squares are the dashboard, AI, Hackatime, Hack Club services, the 3D printer, settings, a timer, a calculator and a map.</p>
 
 <h2>AI</h2>
 <img src="screenshots/ai.png" alt="ai">
@@ -64,8 +76,21 @@ img {
 <p>These are Hack Club sites. You tap a square and the site opens inside the watch, not in the computer browser.</p>
 <p>There is a second page of them too. The arrow at the bottom moves you along.</p>
 
-<p>This is part 1. The real dashboard, better weather, and the empty squares are still for part 2.</p>
+<h2>dashboard</h2>
+<img src="screenshots/dash.png" alt="dashboard">
+<p>The time,the date,Hackatime for today,and the printer</p>
 
+<h2>timer</h2>
+<img src="screenshots/timer.png" alt="timer">
+<p>mmm it's just a generic timer</p>
+
+<h2>calculator</h2>
+<img src="screenshots/calc.png" alt="calculator">
+<p>A normal calculator on the watch</p>
+
+<h2>map</h2>
+<img src="screenshots/map.png" alt="map">
+<p>A map of the city you set.</p>
 </div>
 </body>
 </html>
