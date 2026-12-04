@@ -31,11 +31,14 @@ p {
     line-height: 1.4;
     font-size: 16px;
 }
-img {
+img, video {
     width: 240px;
     background: #000;
     border: 8px solid #1c1c1c;
     margin-top: 8px;
+}
+video {
+    display: block;
 }
 .download{
     display: inline-block;
@@ -56,6 +59,10 @@ img {
 <h1>SmartWatchOS</h1>
 <p>This is a homemade smartwatch with a tiny Raspberry Pi. It is mostly for Hack Club.</p>
 <p>On Linux, install python3-tk once, open this folder, and run python3 home.py. On Windows, run python home.py.</p>
+
+<h2>clicking through it</h2>
+<video src="demo.mp4" controls></video>
+<p>This is me clicking through the watch. Home, Hackatime, the Hack Club services, the timer, the calculator, and then the map.</p>
 
 <h2>Home</h2>
 <img src="screenshots/home.png" alt="home">

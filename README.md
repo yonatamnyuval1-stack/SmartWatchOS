@@ -36,6 +36,8 @@ It opens without the key files. AI, translate, talking and pictures need them. O
 
 https://yonatamnyuval1-stack.github.io/SmartWatchOS/demo.html
 
+There is a short video on that page of me clicking through the watch.
+
 ## author
 
 Jonathan Jacob
